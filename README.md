@@ -20,7 +20,6 @@ cp .env.example .env      # keep NLU_MODE=rules to run without an API key
 python -m pytest -q                                   # tests
 uvicorn vaxassist.app.api:app --port 8000             # API  (terminal 1)
 python -m streamlit run vaxassist/app/ui_streamlit.py # UI   (terminal 2)
-# (evaluation commands are added when that block is built)
 ```
 Run commands from the repo root. `python -m` puts the repo root on the import path, so
 `import vaxassist` works inside the Streamlit script.
@@ -49,12 +48,27 @@ If `Activate.ps1` is blocked, run `Set-ExecutionPolicy -Scope CurrentUser Remote
 or skip activation and call `.venv\Scripts\python.exe -m uvicorn ...` and
 `.venv\Scripts\python.exe -m streamlit run ...` instead. Stop either one with Ctrl+C.
 
+## Evaluation
+```bash
+python eval/run_eval.py --mode rules --repeats 5     # metrics report (no API key needed)
+python eval/make_transcripts.py --mode rules         # UC1-UC5 transcripts
+```
+`run_eval.py` writes `eval/reports/eval_<mode>_<YYYY-MM-DD>.json` and `.md`: task success
+(UC1-UC5), intent and slot accuracy, correction success, turns to completion, retrieval
+Hit@1/Hit@3 and "not found", latency (median, p95) and, in llm mode, the fallback rate.
+Use `--mode llm` or `--mode both` with `GEMINI_API_KEY` in `.env`; `--sleep` (default 4 s)
+waits between LLM calls for free-tier limits, and the run stops cleanly, keeping its
+results, after 3 rate-limit errors in a row. `make_transcripts.py` writes
+`eval/transcripts/UC1.md` ... `UC5.md`. The test sets are in `eval/testsets/`; the script
+refuses to run if any of their sentences also appears in `tests/`, `eval/llm_smoke.py` or
+the few-shot prompt.
+
 ## Repository layout
 | Path | Owner | Purpose |
 |---|---|---|
 | `vaxassist/config.py` | M1 | Settings from `.env` |
 | `vaxassist/dm/` | M1 | Dialogue state, store, policy |
-| `vaxassist/nlu/` | M2 | Rule parser + Claude parser |
+| `vaxassist/nlu/` | M2 | Rule parser + Gemini parser |
 | `vaxassist/services/` | M3 | Records, schedule rules, review tickets |
 | `vaxassist/rag/` | M4 | BM25 retrieval over the clinic guide |
 | `vaxassist/app/` | M1, M4 | FastAPI and Streamlit |
