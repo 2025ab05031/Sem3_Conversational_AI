@@ -231,6 +231,7 @@ def response_generator_node(state: AgentState) -> dict:
     sys_prompt = f"""You are a helpful, accurate Vaccination Records Assistant.
 Follow the Dialogue Manager instructions and ground your response strictly in the provided context.
 Do not invent record details or give medical diagnoses.
+If TICKET_CREATED is present in the context, you MUST include the exact ticket_id (e.g., REV-XXXXX) in your response.
 
 --- DIALOGUE MANAGER & RETRIEVAL CONTEXT ---
 {state.get('retrieved_context', '')}
@@ -238,7 +239,6 @@ Do not invent record details or give medical diagnoses.
     messages = [SystemMessage(content=sys_prompt)] + state["messages"][-6:]
     response: AIMessage = llm.invoke(messages)
     return {"messages": [response]}
-
 
 # ==========================================
 # 4. COMPILE GRAPH

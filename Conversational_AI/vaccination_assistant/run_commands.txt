@@ -1,0 +1,14 @@
+# 1. Install dependencies
+pip install -r requirements.txt
+
+# 2. Set API key
+export OPENAI_API_KEY="your-api-key-here"
+
+# 3. Option A: Launch Interactive Streamlit Web UI
+streamlit run streamlit_app.py
+
+# 4. Option B: Launch Callable FastAPI Server (Swagger docs at http://127.0.0)
+uvicorn fastapi_app:api --reload --port 8000
+
+# 5. Option C: Run Automated Multi-Use-Case Transcript Generator
+python run_demo.py

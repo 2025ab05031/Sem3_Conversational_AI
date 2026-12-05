@@ -1,0 +1,19 @@
+bandi@ROBOTICS:~/ai_prototypes/conversational_ai_vaccination$ python3 -m pytest -v -p no:cov test_vaccination_agent.py
+======================================================================== test session starts ========================================================================
+platform linux -- Python 3.10.12, pytest-9.2.0, pluggy-1.7.0 -- /usr/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/bandi/ai_prototypes/vaccination_assistant
+plugins: platformdirs-4.12.4, anyio-4.16.0, langsmith-0.14.17, colcon-core-0.21.3
+collected 8 items                                                                                                                                                   
+
+test_vaccination_agent.py::test_ft01_unverified_lookup_blocked PASSED                                                                                         [ 12%]
+test_vaccination_agent.py::test_ft02_verified_record_lookup PASSED                                                                                            [ 25%]
+test_vaccination_agent.py::test_ft03_multiturn_detail_qa PASSED                                                                                               [ 37%]
+test_vaccination_agent.py::test_ft04_slot_filling_and_flagging PASSED                                                                                         [ 50%]
+test_vaccination_agent.py::test_ft05_policy_rag_lookup PASSED                                                                                                 [ 62%]
+test_vaccination_agent.py::test_nt01_nonexistent_patient_id PASSED                                                                                            [ 75%]
+test_vaccination_agent.py::test_nt02_clinical_advice_guardrail PASSED                                                                                         [ 87%]
+test_vaccination_agent.py::test_nt03_whitespace_and_malformed_id_input PASSED                                                                                 [100%]
+
+======================================================================== 8 passed in 26.66s =========================================================================
+
