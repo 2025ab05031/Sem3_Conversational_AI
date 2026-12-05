@@ -1,0 +1,8 @@
+streamlit
+uuid
+datetime
+typing #Annotated, Literal, TypedDict
+langgraph 
+langchain
+langchain_core
+langchain-openai 
