@@ -68,6 +68,19 @@ def test_uc3_correction_keeps_dob_and_reverifies(say):
     assert "reset_dependent_slots" in fixed.trace
 
 
+def test_switching_child_after_verify_asks_new_dob(say, store):
+    verified_aarav(say)
+    switch = say("Show record VX-1042")
+    assert "Switched to record VX-1042" in switch.text
+    assert "date of birth" in switch.text
+    assert switch.error is False
+    state = store.load("s1")
+    assert state.dob is None
+    assert state.verify_attempts == 0   # no attempt used
+    assert state.goal == "lookup_record"
+    assert "Diya S." in say("2021-08-02").text
+
+
 def test_uc4_gaps_then_ticket(say):
     verified_aarav(say)
     gaps = say("Is anything missing?")

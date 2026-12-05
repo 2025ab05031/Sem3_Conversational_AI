@@ -75,6 +75,8 @@ def _gap_text(gap) -> str:
 def _apply_slot_changes(state: DialogueState, nlu: NLUResult, trace: list[str]) -> str:
     """Copy new ID/DOB into the state. On a correction, reset dependent slots.
 
+    If a different ID arrives after the record was verified, treat it as switching
+    child: also clear the DOB so the new child's DOB is asked for.
     Returns a short confirmation like "Updated the record ID to VX-1024." or "".
     """
     new_pid = nlu.slots.get("patient_id")
@@ -91,7 +93,15 @@ def _apply_slot_changes(state: DialogueState, nlu: NLUResult, trace: list[str]) 
 
     trace.append("correct_slot")
     messages = []
-    if new_pid and new_pid != state.patient_id:
+    # A different ID after the record was verified means a different child,
+    # so the old DOB belongs to someone else: clear it. Before verification
+    # (e.g. UC3, a mistyped ID) the DOB is kept and re-checked.
+    switching_child = pid_changed and state.verified
+    if switching_child:
+        state.patient_id = new_pid
+        state.dob = None
+        messages.append(f"Switched to record {new_pid}.")
+    elif new_pid and new_pid != state.patient_id:
         state.patient_id = new_pid
         messages.append(f"Updated the record ID to {new_pid}.")
     if new_dob and new_dob != state.dob:
