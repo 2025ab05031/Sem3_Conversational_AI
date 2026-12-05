@@ -10,7 +10,7 @@ import streamlit as st
 from vaxassist.config import SETTINGS
 
 API_URL = SETTINGS.api_url
-TIMEOUT_SECONDS = 10
+TIMEOUT_SECONDS = SETTINGS.ui_timeout_s   # above LLM_TIMEOUT_S, so a rules fallback still arrives
 FOOTER = "Synthetic data for a student project. Not medical advice."
 
 DEMO_RECORDS = [

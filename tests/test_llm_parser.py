@@ -1,11 +1,14 @@
 """Tests for the Gemini parser and the rules fallback, using a fake client (no network)."""
 import json
+import threading
+import time
 
 import pytest
 from google.genai import errors
 
+from vaxassist.config import SETTINGS
 from vaxassist.nlu import llm_parser, parse
-from vaxassist.nlu.llm_parser import LLMOutputError, parse_llm, validate_output
+from vaxassist.nlu.llm_parser import LLMOutputError, call_with_deadline, parse_llm, validate_output
 from vaxassist.nlu.prompts import FEW_SHOT_EXAMPLES, INTENTS, build_system_prompt
 
 
@@ -184,3 +187,57 @@ def test_build_config_is_json_and_temperature_zero():
     assert config.response_mime_type == "application/json"
     assert config.temperature == 0
     assert config.response_json_schema["properties"]["intent"]["enum"] == INTENTS
+
+
+# ------------------------------------------------------------------ timeouts
+
+class SlowModels:
+    """Like client.models, but the call hangs for hang_s seconds (a stuck server).
+
+    It waits on an Event instead of time.sleep so the test can release the
+    abandoned worker thread at the end instead of leaving it running.
+    """
+
+    def __init__(self, hang_s):
+        self.hang_s = hang_s
+        self.release = threading.Event()
+
+    def generate_content(self, model, contents, config):
+        self.release.wait(self.hang_s)
+        return FakeResponse(json.dumps({"intent": "greet"}))
+
+
+class SlowClient:
+    """Looks like genai.Client, but its one call is very slow."""
+
+    def __init__(self, hang_s):
+        self.models = SlowModels(hang_s)
+
+
+def test_slow_llm_falls_back_within_budget(monkeypatch):
+    # The real budget: 6 s limit, fake server hangs for 30 s (like the 504 we saw).
+    assert SETTINGS.llm_timeout_s == 6
+    client = SlowClient(hang_s=30)
+    monkeypatch.setattr(llm_parser, "get_client", lambda: client)
+    start = time.perf_counter()
+    try:
+        result = parse("show the record for VX-1024", "llm")
+    finally:
+        client.models.release.set()
+    elapsed = time.perf_counter() - start
+    assert result.source == "rules-fallback"
+    assert result.intent == "lookup_record"
+    assert elapsed < 7
+
+
+def test_call_with_deadline_raises_timeout():
+    release = threading.Event()
+    start = time.perf_counter()
+    with pytest.raises(TimeoutError):
+        call_with_deadline(lambda: release.wait(10), timeout_s=0.2)
+    release.set()
+    assert time.perf_counter() - start < 1
+
+
+def test_call_with_deadline_returns_fast_result():
+    assert call_with_deadline(lambda: 42, timeout_s=1) == 42

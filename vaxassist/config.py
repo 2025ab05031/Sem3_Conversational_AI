@@ -23,7 +23,8 @@ class Settings:
     api_key: str | None    # GEMINI_API_KEY; never print or log it
     llm_model: str
     llm_temperature: float
-    llm_timeout_s: float   # give up on one LLM call after this many seconds
+    llm_timeout_s: float   # hard limit for one LLM call; after it we use the rule parser
+    ui_timeout_s: float    # how long the Streamlit UI waits for one /chat reply
     db_path: Path
     data_dir: Path
     today: date            # fixed date -> same answers every run
@@ -53,7 +54,8 @@ def load_settings() -> Settings:
         api_key=key,
         llm_model=os.getenv("LLM_MODEL", DEFAULT_MODEL),
         llm_temperature=float(os.getenv("LLM_TEMPERATURE", "0")),
-        llm_timeout_s=float(os.getenv("LLM_TIMEOUT_S", "10")),
+        llm_timeout_s=float(os.getenv("LLM_TIMEOUT_S", "6")),
+        ui_timeout_s=float(os.getenv("UI_TIMEOUT_S", "20")),
         db_path=ROOT / os.getenv("DB_PATH", "state.sqlite"),
         data_dir=ROOT / "data",
         today=date.fromisoformat(os.getenv("TODAY", date.today().isoformat())),

@@ -8,9 +8,15 @@ How one call works:
 2. Ask for JSON that must follow RESPONSE_SCHEMA (structured output), temperature 0.
 3. Check the JSON ourselves (validate_output): a bad intent raises LLMOutputError,
    a bad slot is just dropped. The caller (nlu.parse) falls back to rules on any error.
+
+Timeout: the SDK timeout (HttpOptions.timeout, in MILLISECONDS) is handed to
+httpx, which applies it per network step, not to the whole call, so a slow
+server reply can take much longer. We therefore also run the call in a worker
+thread and stop waiting after SETTINGS.llm_timeout_s (call_with_deadline).
 """
 import json
 import re
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 
 from google import genai
@@ -45,6 +51,7 @@ def get_client() -> genai.Client:
 
     No retries on purpose: on a 429 (free-tier rate limit) we want to fall
     back to the rule parser at once instead of making the user wait.
+    The timeout here is only a first line of defence; see call_with_deadline().
     """
     if not SETTINGS.api_key:
         raise RuntimeError("GEMINI_API_KEY is not set")
@@ -119,6 +126,21 @@ def validate_output(data, text: str) -> NLUResult:
     return NLUResult(intent=intent, slots=slots, invalid_id=False, source="llm")
 
 
+def call_with_deadline(func, timeout_s: float):
+    """Run func() in a worker thread and return its result, or raise TimeoutError after timeout_s.
+
+    This is the hard limit: it holds even if the SDK's own timeout does not fire.
+    We do not wait for a stuck thread to finish (shutdown(wait=False)); it ends
+    on its own when the SDK/httpx timeout finally fires, and its result is ignored.
+    """
+    executor = ThreadPoolExecutor(max_workers=1)
+    future = executor.submit(func)
+    try:
+        return future.result(timeout=timeout_s)   # raises TimeoutError when too slow
+    finally:
+        executor.shutdown(wait=False, cancel_futures=True)
+
+
 def parse_llm(text: str, client=None) -> NLUResult:
     """Ask Gemini for the intent and slots of one message.
 
@@ -127,11 +149,13 @@ def parse_llm(text: str, client=None) -> NLUResult:
     nlu.parse() catches that and uses the rule parser instead.
     """
     client = client or get_client()
-    response = client.models.generate_content(
-        model=SETTINGS.llm_model,
-        contents=text,
-        config=build_config(),
-    )
+    config = build_config()
+
+    def call_gemini():
+        """The one network call, wrapped so call_with_deadline() can time it out."""
+        return client.models.generate_content(model=SETTINGS.llm_model, contents=text, config=config)
+
+    response = call_with_deadline(call_gemini, SETTINGS.llm_timeout_s)
     try:
         data = json.loads(response.text or "")
     except json.JSONDecodeError as exc:

@@ -19,11 +19,11 @@ def test_llm_mode_kept_with_key(monkeypatch):
     monkeypatch.setenv("NLU_MODE", "llm")
     monkeypatch.setenv("LLM_PROVIDER", "gemini")
     monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
-    monkeypatch.setenv("LLM_TIMEOUT_S", "10")
+    monkeypatch.setenv("LLM_TIMEOUT_S", "6")
     settings = load_settings()
     assert settings.nlu_mode == "llm"
     assert settings.llm_provider == "gemini"
-    assert settings.llm_timeout_s == 10.0
+    assert settings.llm_timeout_s == 6.0
 
 
 def test_unknown_provider_falls_back_to_rules(monkeypatch):
@@ -43,3 +43,12 @@ def test_api_url_default_and_trailing_slash(monkeypatch):
 def test_today_is_fixed(monkeypatch):
     monkeypatch.setenv("TODAY", "2026-12-03")
     assert load_settings().today.isoformat() == "2026-12-03"
+
+
+def test_timeout_defaults_leave_room_for_fallback(monkeypatch):
+    monkeypatch.delenv("LLM_TIMEOUT_S", raising=False)
+    monkeypatch.delenv("UI_TIMEOUT_S", raising=False)
+    settings = load_settings()
+    assert settings.llm_timeout_s == 6.0
+    assert settings.ui_timeout_s == 20.0
+    assert settings.ui_timeout_s > settings.llm_timeout_s
