@@ -1,0 +1,8 @@
+. Example Conversation Flow
+
+    User: "Can you check my vaccination status?"
+    Agent: "I can help with that. Please share your Patient ID so I can look up your record."
+    User: "It's PAT-104."
+    Agent: (Calls lookup_vaccination_record("PAT-104")) "Thanks. Your record shows completed doses for MMR and Hepatitis B. However, your Tdap booster is currently marked as missing. Would you like me to flag this missing entry for review?"
+    User: "Yes, please. I actually got my Tdap shot last month."
+    Agent: (Calls flag_missing_entry) "I have flagged your Tdap booster (reported date: last month) for review under Ticket #REV-882. A coordinator will verify and update your file."
