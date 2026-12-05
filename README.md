@@ -16,9 +16,33 @@ cp .env.example .env      # keep NLU_MODE=rules to run without an API key
 
 ## Run
 ```bash
-pytest -q                                   # tests
-# (API, UI and evaluation commands are added as those blocks are built)
+python -m pytest -q                                   # tests
+uvicorn vaxassist.app.api:app --port 8000             # API  (terminal 1)
+streamlit run vaxassist/app/ui_streamlit.py           # UI   (terminal 2)
+# (evaluation commands are added when that block is built)
 ```
+The UI is only a client: it calls the API at `API_URL` (default `http://127.0.0.1:8000`,
+set in `.env`). Start the API first; if it is not running the UI says so.
+
+API endpoints: `POST /chat` (`session_id`, `text`), `GET /health`, `GET /tickets`.
+Interactive docs: http://127.0.0.1:8000/docs
+
+### Windows: run both in two terminals
+Open two PowerShell windows in the project folder.
+
+Terminal 1 – API:
+```powershell
+.venv\Scripts\Activate.ps1
+uvicorn vaxassist.app.api:app --port 8000
+```
+Terminal 2 – UI (opens http://localhost:8501 in the browser):
+```powershell
+.venv\Scripts\Activate.ps1
+streamlit run vaxassist/app/ui_streamlit.py
+```
+If `Activate.ps1` is blocked, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once,
+or skip activation and call `.venv\Scripts\python.exe -m uvicorn ...` and
+`.venv\Scripts\python.exe -m streamlit run ...` instead. Stop either one with Ctrl+C.
 
 ## Repository layout
 | Path | Owner | Purpose |

@@ -189,8 +189,17 @@ def test_history_keeps_last_six_turns(say, store):
     assert history[0]["user"] == "hello 2"
 
 
+def test_handle_turn_adds_debug_snapshots(say):
+    reply = say("Show record VX-1024")
+    assert reply.nlu == {"intent": "lookup_record", "slots": {"patient_id": "VX-1024"},
+                         "invalid_id": False, "source": "rules"}
+    assert reply.state["patient_id"] == "VX-1024"
+    assert reply.state["turn"] == 1
+
+
 def test_step_is_pure_of_storage():
     state = DialogueState(session_id="x")
     reply = step(state, NLUResult(intent="greet", source="rules"))
     assert reply.text.startswith("Hello!")
     assert reply.trace == ["nlu", "guard", "respond"]
+    assert reply.nlu is None and reply.state is None   # only handle_turn adds debug info

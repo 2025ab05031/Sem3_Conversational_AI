@@ -9,3 +9,4 @@ uvicorn
 streamlit
 requests
 pytest
+httpx            # needed by fastapi.testclient in tests/test_api.py

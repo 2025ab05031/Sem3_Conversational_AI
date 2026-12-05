@@ -23,6 +23,7 @@ class Settings:
     db_path: Path
     data_dir: Path
     today: date            # fixed date -> same answers every run
+    api_url: str           # where the Streamlit UI finds the FastAPI app
 
 
 def load_settings() -> Settings:
@@ -38,6 +39,7 @@ def load_settings() -> Settings:
         db_path=ROOT / os.getenv("DB_PATH", "state.sqlite"),
         data_dir=ROOT / "data",
         today=date.fromisoformat(os.getenv("TODAY", date.today().isoformat())),
+        api_url=os.getenv("API_URL", "http://127.0.0.1:8000").rstrip("/"),
     )
 
 

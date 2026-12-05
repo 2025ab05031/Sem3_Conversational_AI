@@ -4,7 +4,7 @@ step() holds all the decisions and never touches the database. handle_turn()
 is the thin wrapper that loads state, calls NLU and step(), then saves state.
 Record facts always come from services/, never from the NLU or an LLM.
 """
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 
 from vaxassist.config import SETTINGS
 from vaxassist.dm.state import DialogueState, SessionStore
@@ -39,12 +39,18 @@ LOCKED_TEXT = (
 
 @dataclass
 class BotReply:
-    """What the bot says back: text, an optional card (e.g. a dose table), and a trace."""
+    """What the bot says back: text, an optional card (e.g. a dose table), and a trace.
+
+    nlu and state are debug snapshots for the UI inspector. handle_turn() fills
+    them in; step() leaves them as None.
+    """
 
     text: str
     card: dict | None = None
     trace: list[str] = field(default_factory=list)
     error: bool = False
+    nlu: dict | None = None
+    state: dict | None = None
 
 
 # ------------------------------------------------------------------ small helpers
@@ -346,4 +352,6 @@ def handle_turn(session_id: str, text: str, store: SessionStore | None = None) -
     state.turn += 1
     state.add_history(text, reply.text)
     store.save(state)
+    reply.nlu = asdict(nlu)
+    reply.state = state.to_dict()
     return reply
