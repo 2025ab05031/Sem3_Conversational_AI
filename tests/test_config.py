@@ -1,9 +1,35 @@
 from vaxassist.config import load_settings
 
 
-def test_defaults_fall_back_to_rules_without_key(monkeypatch):
+def test_placeholder_key_falls_back_to_rules(monkeypatch):
     monkeypatch.setenv("NLU_MODE", "llm")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "<your-key-here>")
+    monkeypatch.setenv("GEMINI_API_KEY", "<your-key-here>")
+    assert load_settings().nlu_mode == "rules"
+
+
+def test_missing_key_falls_back_to_rules(monkeypatch):
+    monkeypatch.setenv("NLU_MODE", "llm")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    settings = load_settings()
+    assert settings.nlu_mode == "rules"
+    assert settings.api_key is None
+
+
+def test_llm_mode_kept_with_key(monkeypatch):
+    monkeypatch.setenv("NLU_MODE", "llm")
+    monkeypatch.setenv("LLM_PROVIDER", "gemini")
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
+    monkeypatch.setenv("LLM_TIMEOUT_S", "10")
+    settings = load_settings()
+    assert settings.nlu_mode == "llm"
+    assert settings.llm_provider == "gemini"
+    assert settings.llm_timeout_s == 10.0
+
+
+def test_unknown_provider_falls_back_to_rules(monkeypatch):
+    monkeypatch.setenv("NLU_MODE", "llm")
+    monkeypatch.setenv("LLM_PROVIDER", "anthropic")
+    monkeypatch.setenv("GEMINI_API_KEY", "fake-test-key")
     assert load_settings().nlu_mode == "rules"
 
 

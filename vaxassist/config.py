@@ -13,29 +13,47 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
+DEFAULT_MODEL = "gemini-3.6-flash"   # overridden by LLM_MODEL in .env
+
 
 @dataclass(frozen=True)
 class Settings:
     nlu_mode: str          # "rules" or "llm"
-    api_key: str | None
+    llm_provider: str      # "gemini" (the only provider we support)
+    api_key: str | None    # GEMINI_API_KEY; never print or log it
     llm_model: str
     llm_temperature: float
+    llm_timeout_s: float   # give up on one LLM call after this many seconds
     db_path: Path
     data_dir: Path
     today: date            # fixed date -> same answers every run
     api_url: str           # where the Streamlit UI finds the FastAPI app
 
 
+def _usable_key(key: str | None) -> str | None:
+    """Return the key, or None if it is missing, blank or still the "<your-key-here>" placeholder."""
+    if key is None:
+        return None
+    key = key.strip()
+    if not key or key.startswith("<"):
+        return None
+    return key
+
+
 def load_settings() -> Settings:
+    """Read every setting from the environment (and .env), with safe defaults."""
     mode = os.getenv("NLU_MODE", "rules").strip().lower()
-    key = os.getenv("ANTHROPIC_API_KEY")
-    if mode == "llm" and (not key or key.startswith("<")):
+    provider = os.getenv("LLM_PROVIDER", "gemini").strip().lower()
+    key = _usable_key(os.getenv("GEMINI_API_KEY"))
+    if mode == "llm" and (provider != "gemini" or key is None):
         mode = "rules"     # no usable key -> app still runs (faculty can run the tag)
     return Settings(
         nlu_mode=mode,
+        llm_provider=provider,
         api_key=key,
-        llm_model=os.getenv("LLM_MODEL", "claude-haiku-5-5"),
+        llm_model=os.getenv("LLM_MODEL", DEFAULT_MODEL),
         llm_temperature=float(os.getenv("LLM_TEMPERATURE", "0")),
+        llm_timeout_s=float(os.getenv("LLM_TIMEOUT_S", "10")),
         db_path=ROOT / os.getenv("DB_PATH", "state.sqlite"),
         data_dir=ROOT / "data",
         today=date.fromisoformat(os.getenv("TODAY", date.today().isoformat())),

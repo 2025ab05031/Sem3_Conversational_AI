@@ -81,6 +81,6 @@ def test_vaccine_aliases(text, family):
     assert slots["vaccine"] == family
 
 
-def test_parse_sets_source_rules_in_both_modes():
+def test_parse_sets_source_rules_in_rules_mode():
     assert parse("Hello", "rules").source == "rules"
-    assert parse("Hello", "llm").source == "rules"   # LLM parser arrives in Block 4
+    # llm mode is tested with a fake client in tests/test_llm_parser.py

@@ -15,7 +15,7 @@ prompt-injection refusal, empty input. Synthetic data only. No medical advice.
 
 ## Hard rules
 - Plain Python. Do NOT use LangChain, LangGraph or any agent framework.
-- LLM only in `vaxassist/nlu/llm_parser.py` (Anthropic SDK, tool use for JSON output, temperature 0).
+- LLM only in `vaxassist/nlu/llm_parser.py`: Google Gemini API (google-genai SDK) via nlu/llm_parser.py, structured output, temperature 0.
   Record facts never come from the LLM; they come from `services/`.
 - The app must run with `NLU_MODE=rules` and no API key.
 - Read settings only via `vaxassist/config.py` (`SETTINGS`). Use `SETTINGS.today`, never `date.today()`.

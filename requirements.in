@@ -1,6 +1,6 @@
 # Direct dependencies. After installing, freeze exact versions:
 #   pip install -r requirements.in && pip freeze > requirements.txt
-anthropic
+google-genai     # Gemini API, used only in vaxassist/nlu/llm_parser.py
 python-dotenv
 pydantic
 rank-bm25
