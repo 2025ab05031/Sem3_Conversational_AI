@@ -1,0 +1,14 @@
+{
+  "note": "sample, not medical guidance",
+  "doses": [
+    {"code": "BCG",     "vaccine": "BCG",   "dose_number": 1, "due_age_days": 0,   "label": "At birth"},
+    {"code": "HepB-0",  "vaccine": "HepB",  "dose_number": 0, "due_age_days": 0,   "label": "At birth"},
+    {"code": "OPV-0",   "vaccine": "OPV",   "dose_number": 0, "due_age_days": 0,   "label": "At birth"},
+    {"code": "Penta-1", "vaccine": "Penta", "dose_number": 1, "due_age_days": 42,  "label": "6 weeks"},
+    {"code": "Penta-2", "vaccine": "Penta", "dose_number": 2, "due_age_days": 70,  "label": "10 weeks"},
+    {"code": "Penta-3", "vaccine": "Penta", "dose_number": 3, "due_age_days": 98,  "label": "14 weeks"},
+    {"code": "MR-1",    "vaccine": "MR",    "dose_number": 1, "due_age_days": 270, "label": "9 months"},
+    {"code": "MR-2",    "vaccine": "MR",    "dose_number": 2, "due_age_days": 480, "label": "16 months"},
+    {"code": "DPT-B1",  "vaccine": "DPT-B", "dose_number": 1, "due_age_days": 480, "label": "16 months"}
+  ]
+}

@@ -21,6 +21,10 @@ prompt-injection refusal, empty input. Synthetic data only. No medical advice.
 - Read settings only via `vaxassist/config.py` (`SETTINGS`). Use `SETTINGS.today`, never `date.today()`.
 - Work one block at a time. Touch only the files of the current block.
 - Never write or commit code in another member's module (see owners below).
+  Exception: on branch `prashant-demo` only (M1's reference demo for the team meeting),
+  all blocks may be built, including other members' modules, and committed as M1.
+  In the final project each member rewrites or extends their own module on their own
+  branch and merges it through a PR.
 - Every new function gets a docstring and at least one pytest test. Run `pytest -q` before finishing.
 - Keep code simple: standard library first, small functions, type hints, no clever one-liners.
 - After each change, explain in plain words what changed and why, so the owner can explain it in a viva.
