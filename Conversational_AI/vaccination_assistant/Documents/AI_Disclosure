@@ -1,0 +1,2 @@
+4. AI Assistance Disclosure Statement
+AI Assistance Disclosure: Generative AI (Google Gemini) was used during Phase I as a development and documentation aid to brainstorm the hybrid LangGraph architecture, scaffold boilerplate code for the FastAPI/Streamlit wrappers and pytest cases, and structure the technical documentation. All source code, synthetic datasets, architectural boundaries, and test assertions were reviewed, executed, debugged, and verified by the four team members, each of whom owns and can independently reproduce their assigned module.
