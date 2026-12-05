@@ -143,10 +143,19 @@ def test_empty_input(say):
     assert say("").text == "Please type a message."
 
 
-def test_faq_placeholder(say):
+def test_uc5_faq_answer_with_citation(say):
     reply = say("What should I do if a dose was missed?")
-    assert "Block 7" in reply.text
-    assert "retrieve" in reply.trace
+    assert reply.text.startswith("According to the clinic guide, §1 Missed dose:")
+    assert reply.card["citation"] == "§1 Missed dose"
+    assert len(reply.card["hits"]) == 3
+    assert reply.card["hits"][0]["citation"] == "§1 Missed dose"
+    assert reply.trace[-3:] == ["retrieve", "grounded_answer", "respond"]
+
+
+def test_uc5_faq_not_in_guide(say):
+    reply = say("What is the capital of France?")
+    assert "couldn't find that in the clinic guide" in reply.text
+    assert reply.card["citation"] is None
 
 
 # --------------------------------------------------------------- state and store

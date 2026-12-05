@@ -10,6 +10,7 @@ from vaxassist.config import SETTINGS
 from vaxassist.dm.state import DialogueState, SessionStore
 from vaxassist.nlu import parse
 from vaxassist.nlu.schema import NLUResult
+from vaxassist.rag import answer, retrieve
 from vaxassist.services.records import Record, get_record, verify
 from vaxassist.services.review import create_ticket
 from vaxassist.services.schedule_rules import due_date, find_gaps, load_schedule, next_due
@@ -246,6 +247,20 @@ def _flag_for_review(state: DialogueState, trace: list[str]) -> BotReply:
                          f"{', '.join(ticket.items)} (status: {ticket.status}).")
 
 
+def _answer_faq(text: str, trace: list[str]) -> BotReply:
+    """Answer a general question from the clinic guide, with the top-3 hits in the card."""
+    trace.append("retrieve")
+    hits = retrieve(text, k=3)
+    trace.append("grounded_answer")
+    result = answer(text, hits)
+    card = {
+        "type": "guide",
+        "citation": result.citation,
+        "hits": [{"citation": h.section.citation, "score": round(h.score, 2)} for h in hits],
+    }
+    return _reply(trace, result.text, card=card)
+
+
 def _answer_goal(state: DialogueState, trace: list[str], prefix: str) -> BotReply:
     """Answer the current goal for the verified record."""
     record = get_record(state.patient_id)
@@ -260,9 +275,10 @@ def _answer_goal(state: DialogueState, trace: list[str], prefix: str) -> BotRepl
 
 # ------------------------------------------------------------------ main policy
 
-def step(state: DialogueState, nlu: NLUResult) -> BotReply:
+def step(state: DialogueState, nlu: NLUResult, text: str = "") -> BotReply:
     """Decide the reply for one turn and update the state in place. No database access.
 
+    text is the raw user message, used only as the search query for FAQ answers.
     Order: guards and refusals -> pending yes/no -> FAQ -> slot updates and goal
     -> verification ladder -> answer the goal.
     """
@@ -293,8 +309,7 @@ def step(state: DialogueState, nlu: NLUResult) -> BotReply:
 
     # 3. General clinic-guide questions.
     if intent == "faq":
-        trace.append("retrieve")
-        return _reply(trace, "Guide answers are added in Block 7.")
+        return _answer_faq(text, trace)
 
     # 4. Slots and goal.
     if nlu.invalid_id:
@@ -327,7 +342,7 @@ def handle_turn(session_id: str, text: str, store: SessionStore | None = None) -
     store = store or SessionStore()
     state = store.load(session_id)
     nlu = parse(text, SETTINGS.nlu_mode)
-    reply = step(state, nlu)
+    reply = step(state, nlu, text)
     state.turn += 1
     state.add_history(text, reply.text)
     store.save(state)
