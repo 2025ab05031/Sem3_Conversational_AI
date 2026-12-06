@@ -1,4 +1,4 @@
-from vaxassist.config import load_settings
+from vaxassist.config import ROOT, SPACE_STATE_DIR, load_settings
 
 
 def test_placeholder_key_falls_back_to_rules(monkeypatch):
@@ -52,3 +52,21 @@ def test_timeout_defaults_leave_room_for_fallback(monkeypatch):
     assert settings.llm_timeout_s == 6.0
     assert settings.ui_timeout_s == 20.0
     assert settings.ui_timeout_s > settings.llm_timeout_s
+
+
+def test_local_run_keeps_state_in_repo(monkeypatch):
+    monkeypatch.delenv("SPACE_ID", raising=False)
+    monkeypatch.setenv("DB_PATH", "state.sqlite")
+    settings = load_settings()
+    assert settings.on_space is False
+    assert settings.state_dir == ROOT
+    assert settings.db_path == ROOT / "state.sqlite"
+
+
+def test_space_puts_state_under_tmp(monkeypatch):
+    monkeypatch.setenv("SPACE_ID", "someone/some-space")
+    monkeypatch.setenv("DB_PATH", "state.sqlite")
+    settings = load_settings()
+    assert settings.on_space is True
+    assert settings.state_dir == SPACE_STATE_DIR
+    assert settings.db_path == SPACE_STATE_DIR / "state.sqlite"

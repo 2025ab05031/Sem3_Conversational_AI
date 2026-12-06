@@ -1,0 +1,9 @@
+# Packages the Space needs on top of Gradio. Gradio itself comes from sdk_version
+# in README.md, so it is not listed here. Versions match the project's requirements.txt.
+google-genai==3.7.0
+python-dotenv==1.2.4
+rank-bm25==0.2.2
+numpy==2.5.5
+# ZeroGPU: app.py imports `spaces` and has one @spaces.GPU function (never called),
+# because a ZeroGPU Space will not start without one.
+spaces==0.53.0

@@ -7,6 +7,7 @@ rank-bm25
 fastapi
 uvicorn
 streamlit
+gradio           # Hugging Face Space UI (app.py)
 requests
 pytest
 httpx            # needed by fastapi.testclient in tests/test_api.py
