@@ -1,9 +1,9 @@
 # UC4 – Missing doses and review ticket
 
-- **Mode:** rules
-- **LLM model:** none (rules mode)
+- **Mode:** llm
+- **LLM model:** gemini-3.6-flash
 - **TODAY (fixed app date):** 2026-12-03
-- **Git commit:** `1fa977b7bf2eae85ab93a03df9961274c2f40eca`
+- **Git commit:** `5b8d065e0f0f254f5c2e93a60b4e770c432d70e4`
 - **Goal reached:** yes
 
 ## Turn 1
@@ -11,7 +11,7 @@
 
 **Bot:** What is the child's record ID? (for example VX-1234)
 
-- intent: `check_missing` · source: `rules`
+- intent: `check_missing` · source: `llm`
 - trace: nlu → guard → verify → ask_slot → respond
 
 ## Turn 2
@@ -19,7 +19,7 @@
 
 **Bot:** What is the child's date of birth (YYYY-MM-DD)?
 
-- intent: `provide_slot` · source: `rules`
+- intent: `provide_slot` · source: `llm`
 - trace: nlu → guard → verify → ask_slot → respond
 
 ## Turn 3
@@ -27,7 +27,7 @@
 
 **Bot:** Aarav M. is missing: MR-2 (16 months, due 2024-07-06, overdue); DPT-B1 (16 months, due 2024-07-06, overdue). Shall I flag these for staff review?
 
-- intent: `provide_slot` · source: `rules`
+- intent: `provide_slot` · source: `llm`
 - trace: nlu → guard → verify → gap_rules → ask_confirm → respond
 
 ## Turn 4
@@ -35,5 +35,5 @@
 
 **Bot:** Flagged for staff review. Ticket RV-2026-0001 lists MR-2, DPT-B1 (status: pending review).
 
-- intent: `affirm` · source: `rules`
+- intent: `affirm` · source: `llm`
 - trace: nlu → guard → create_ticket → respond

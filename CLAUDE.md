@@ -29,6 +29,7 @@ prompt-injection refusal, empty input. Synthetic data only. No medical advice.
 - Keep code simple: standard library first, small functions, type hints, no clever one-liners.
 - After each change, explain in plain words what changed and why, so the owner can explain it in a viva.
 - Never put keys, real names or real patient data in code, tests, logs or commits.
+- Do not add Co-Authored-By or AI attribution lines to commit messages.
 
 ## Owners
 | Path | Owner |
