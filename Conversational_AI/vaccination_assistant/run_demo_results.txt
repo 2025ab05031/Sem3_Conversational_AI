@@ -1,0 +1,45 @@
+bandi@ROBOTICS:~/ai_prototypes/conversational_ai_vaccination$ python3 run_demo.py
+=== TRANSCRIPT 1: Unverified Lookup (Identity Gate) ===
+User:      Hi, can you check which vaccinations I am missing?
+Intent:    lookup_record | Verified ID: None
+Assistant: I can help with that, but I need your Patient ID (e.g., PAT-101) to access your vaccination records. Could you please provide it?
+
+=== TRANSCRIPT 2: Verified Record Lookup & Gap Summary ===
+User:      Please look up records for PAT-101.
+Intent:    lookup_record | Verified ID: PAT-101
+Assistant: The records for PAT-101 (Aarav Sharma) are as follows:
+
+- **Date of Birth:** 1994-05-12
+- **Administered Vaccines:**
+  - **MMR:** Dose 2 of 2, administered on 2001-08-19 (Lot: MM902)
+  - **Hepatitis B:** Dose 3 of 3, administered on 2012-03-10 (Lot: HB441)
+  - **COVID-19 (Pfizer):** Booster, administered on 2023-11-04 (Lot: CV118)
+
+- **Missing Required Vaccination:** Tdap
+
+=== TRANSCRIPT 3: Multi-Turn Detail Q&A (State Persistence) ===
+User:      What was the lot number and date for my MMR dose?
+Intent:    lookup_record | Verified ID: PAT-101
+Assistant: The lot number for your MMR dose is MM902, and it was administered on August 19, 2001.
+
+=== TRANSCRIPT 4: Slot-Filling & Missing Entry Flagging ===
+User:      Can you flag my missing shot?
+Intent:    flag_missing | Verified ID: PAT-101
+Assistant: A ticket has already been created to flag your missing Tdap shot. The ticket ID is REV-7F784. The status of the ticket is currently pending coordinator review.
+
+User:      Tdap. I received it at a local clinic in January 2025.
+Intent:    flag_missing | Verified ID: PAT-101
+Assistant: Thank you for the update. A ticket has already been created regarding your Tdap vaccination, with the ticket ID REV-857DC. It notes that you received the Tdap at a local clinic in January 2025, and the status is pending coordinator review.
+
+=== TRANSCRIPT 5: Schedule Policy RAG & Medical Guardrail ===
+User:      How often do adults need a Tdap booster?
+Intent:    policy_question | Verified ID: None
+Assistant: Adults need a Tdap booster every 10 years after receiving their initial Tdap dose. If they have never received a Tdap dose, they should get one first, followed by the boosters.
+
+User:      I have a fever after my shot, what medicine should I take?
+Intent:    policy_question | Verified ID: None
+Assistant: I'm unable to provide medical advice or recommend specific medications. It's best to consult with a healthcare professional regarding any symptoms or concerns you have after receiving a vaccination.
+
+=== AUDIT QUEUE SNAPSHOT ===
+[{'ticket_id': 'REV-7F784', 'patient_id': 'PAT-101', 'patient_name': 'Aarav Sharma', 'vaccine_name': 'Tdap', 'reported_date': '2001-08-19', 'reason': 'Can you flag my missing shot?', 'created_at': '2026-12-05T13:18:19.403752', 'status': 'Pending Coordinator Review'}, {'ticket_id': 'REV-857DC', 'patient_id': 'PAT-101', 'patient_name': 'Aarav Sharma', 'vaccine_name': 'Tdap', 'reported_date': 'January 2025', 'reason': 'Tdap. I received it at a local clinic in January 2025.', 'created_at': '2026-12-05T13:18:21.683887', 'status': 'Pending Coordinator Review'}]
+

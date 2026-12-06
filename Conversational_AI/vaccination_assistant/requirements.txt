@@ -1,8 +1,8 @@
-streamlit
-uuid
-datetime
-typing #Annotated, Literal, TypedDict
-langgraph 
-langchain
-langchain_core
-langchain-openai 
+langgraph>=0.2.0
+langchain-openai>=0.2.0
+langchain-core>=0.3.0
+pydantic>=2.7.0
+streamlit>=1.38.0
+fastapi>=0.115.0
+uvicorn>=0.30.0
+pytest>=8.0.0
