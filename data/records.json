@@ -1,0 +1,47 @@
+{
+  "synthetic": true,
+  "note": "Synthetic demo data. Names, IDs, dates and lot numbers are invented.",
+  "records": [
+    {
+      "record_id": "VX-1024",
+      "name": "Aarav M.",
+      "dob": "2023-03-14",
+      "doses": [
+        {"vaccine": "BCG",   "dose_number": 1, "date": "2023-03-14", "lot": "SYN-BCG-0311"},
+        {"vaccine": "HepB",  "dose_number": 0, "date": "2023-03-14", "lot": "SYN-HEP-0312"},
+        {"vaccine": "OPV",   "dose_number": 0, "date": "2023-03-14", "lot": "SYN-OPV-0313"},
+        {"vaccine": "Penta", "dose_number": 1, "date": "2023-04-25", "lot": "SYN-PEN-0421"},
+        {"vaccine": "Penta", "dose_number": 2, "date": "2023-05-23", "lot": "SYN-PEN-0522"},
+        {"vaccine": "Penta", "dose_number": 3, "date": "2023-06-20", "lot": "SYN-PEN-0623"},
+        {"vaccine": "MR",    "dose_number": 1, "date": "2023-12-09", "lot": "SYN-MR-1201"}
+      ]
+    },
+    {
+      "record_id": "VX-1042",
+      "name": "Diya S.",
+      "dob": "2021-08-02",
+      "doses": [
+        {"vaccine": "BCG",   "dose_number": 1, "date": "2021-08-02", "lot": "SYN-BCG-0801"},
+        {"vaccine": "HepB",  "dose_number": 0, "date": "2021-08-02", "lot": "SYN-HEP-0802"},
+        {"vaccine": "OPV",   "dose_number": 0, "date": "2021-08-02", "lot": "SYN-OPV-0803"},
+        {"vaccine": "Penta", "dose_number": 1, "date": "2021-09-13", "lot": "SYN-PEN-0911"},
+        {"vaccine": "Penta", "dose_number": 2, "date": "2021-10-11", "lot": "SYN-PEN-1012"},
+        {"vaccine": "Penta", "dose_number": 3, "date": "2021-11-08", "lot": "SYN-PEN-1113"},
+        {"vaccine": "MR",    "dose_number": 1, "date": "2022-04-29", "lot": "SYN-MR-0401"},
+        {"vaccine": "MR",    "dose_number": 2, "date": "2022-11-25", "lot": "SYN-MR-1102"},
+        {"vaccine": "DPT-B", "dose_number": 1, "date": "2022-11-25", "lot": "SYN-DPT-1101"}
+      ]
+    },
+    {
+      "record_id": "VX-2210",
+      "name": "Kabir R.",
+      "dob": "2026-08-20",
+      "doses": [
+        {"vaccine": "BCG",   "dose_number": 1, "date": "2026-08-20", "lot": "SYN-BCG-2081"},
+        {"vaccine": "HepB",  "dose_number": 0, "date": "2026-08-20", "lot": "SYN-HEP-2082"},
+        {"vaccine": "OPV",   "dose_number": 0, "date": "2026-08-20", "lot": "SYN-OPV-2083"},
+        {"vaccine": "Penta", "dose_number": 1, "date": "2026-10-01", "lot": "SYN-PEN-2101"}
+      ]
+    }
+  ]
+}

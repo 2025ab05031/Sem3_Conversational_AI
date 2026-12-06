@@ -1,0 +1,12 @@
+# Direct dependencies. After installing, freeze exact versions:
+#   pip install -r requirements.in && pip freeze > requirements.txt
+google-genai     # Gemini API, used only in vaxassist/nlu/llm_parser.py
+python-dotenv
+pydantic
+rank-bm25
+fastapi
+uvicorn
+streamlit
+requests
+pytest
+httpx            # needed by fastapi.testclient in tests/test_api.py
