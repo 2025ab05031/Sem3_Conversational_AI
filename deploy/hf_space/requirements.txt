@@ -1,9 +1,12 @@
-# Packages the Space needs on top of Gradio. Gradio itself comes from sdk_version
-# in README.md, so it is not listed here. Versions match the project's requirements.txt.
+# Packages the Space needs on top of what Hugging Face already installs.
+# Versions match the project's requirements.txt.
+#
+# Do NOT list packages the platform provides; pinning another version makes pip fail:
+# - gradio comes from sdk_version in README.md (plus its dependencies, e.g. numpy, uvicorn).
+# - spaces is preinstalled by the ZeroGPU base image (app.py imports it and has one
+#   never-called @spaces.GPU function, because a ZeroGPU Space will not start without one).
+# - torch, websockets and requests are also already there; google-genai only needs
+#   version ranges of requests/websockets, which pip satisfies with the installed ones.
 google-genai==3.7.0
 python-dotenv==1.2.4
 rank-bm25==0.2.2
-numpy==2.5.5
-# ZeroGPU: app.py imports `spaces` and has one @spaces.GPU function (never called),
-# because a ZeroGPU Space will not start without one.
-spaces==0.53.0
