@@ -11,7 +11,7 @@ How one call works:
 
 Timeout: the SDK timeout (HttpOptions.timeout, in MILLISECONDS) is handed to
 httpx, which applies it per network step, not to the whole call, so a slow
-server reply can take much longer. We therefore also run the call in a worker
+server reply can take much longer (and the server needs it to be >= 10 s). We therefore also run the call in a worker
 thread and stop waiting after SETTINGS.llm_timeout_s (call_with_deadline).
 """
 import json
@@ -41,6 +41,12 @@ RESPONSE_SCHEMA = {
 
 SYSTEM_PROMPT = build_system_prompt()
 
+# The SDK sends its timeout to the server as a request deadline, and the server
+# rejects anything under 10 s with HTTP 400 ("Minimum allowed deadline is 10s").
+# So the SDK gets at least 10 s; our real limit stays SETTINGS.llm_timeout_s,
+# enforced by call_with_deadline().
+SDK_MIN_TIMEOUT_S = 10
+
 
 class LLMOutputError(ValueError):
     """The model answered, but the answer is not usable (not JSON, or bad intent)."""
@@ -52,11 +58,13 @@ def get_client() -> genai.Client:
     No retries on purpose: on a 429 (free-tier rate limit) we want to fall
     back to the rule parser at once instead of making the user wait.
     The timeout here is only a first line of defence; see call_with_deadline().
+    It is at least SDK_MIN_TIMEOUT_S because the server refuses shorter deadlines.
     """
     if not SETTINGS.api_key:
         raise RuntimeError("GEMINI_API_KEY is not set")
+    sdk_timeout_s = max(SETTINGS.llm_timeout_s, SDK_MIN_TIMEOUT_S)
     options = types.HttpOptions(
-        timeout=int(SETTINGS.llm_timeout_s * 1000),   # the SDK wants milliseconds
+        timeout=int(sdk_timeout_s * 1000),   # the SDK wants milliseconds
         retry_options=types.HttpRetryOptions(attempts=1),
     )
     return genai.Client(api_key=SETTINGS.api_key, http_options=options)
@@ -124,6 +132,25 @@ def validate_output(data, text: str) -> NLUResult:
     if vaccine in VACCINES:
         slots["vaccine"] = vaccine
     return NLUResult(intent=intent, slots=slots, invalid_id=False, source="llm")
+
+
+MAX_ERROR_CHARS = 300
+
+
+def describe_error(exc: Exception) -> str:
+    """One-line, key-free description of a failed LLM call, for the log.
+
+    Example: "ClientError (HTTP 400): Manually set deadline 6s is too short. ..."
+    The API key is masked in case the message ever contains it.
+    """
+    name = type(exc).__name__
+    code = getattr(exc, "code", None)      # google.genai errors carry the HTTP code, e.g. 429
+    head = f"{name} (HTTP {code})" if code is not None else name
+    message = getattr(exc, "message", None) or str(exc)
+    message = " ".join(str(message).split())[:MAX_ERROR_CHARS]   # one line, not too long
+    if SETTINGS.api_key:
+        message = message.replace(SETTINGS.api_key, "***")
+    return f"{head}: {message}" if message else head
 
 
 def call_with_deadline(func, timeout_s: float):

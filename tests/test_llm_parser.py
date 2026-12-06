@@ -8,7 +8,8 @@ from google.genai import errors
 
 from vaxassist.config import SETTINGS
 from vaxassist.nlu import llm_parser, parse
-from vaxassist.nlu.llm_parser import LLMOutputError, call_with_deadline, parse_llm, validate_output
+from vaxassist.nlu.llm_parser import (LLMOutputError, call_with_deadline, describe_error, get_client,
+                                      parse_llm, validate_output)  # get_client: the real one, before conftest patches it
 from vaxassist.nlu.prompts import FEW_SHOT_EXAMPLES, INTENTS, build_system_prompt
 
 
@@ -241,3 +242,34 @@ def test_call_with_deadline_raises_timeout():
 
 def test_call_with_deadline_returns_fast_result():
     assert call_with_deadline(lambda: 42, timeout_s=1) == 42
+
+
+# ------------------------------------------------- HTTP 400 deadline fix + error log
+
+def test_sdk_timeout_is_at_least_server_minimum(monkeypatch):
+    """The server rejects deadlines under 10 s (HTTP 400), so the SDK gets max(6, 10) s."""
+    from dataclasses import replace
+    captured = {}
+
+    def fake_client(api_key, http_options):
+        captured["timeout_ms"] = http_options.timeout
+        return object()
+
+    monkeypatch.setattr(llm_parser, "SETTINGS", replace(SETTINGS, api_key="fake-key", llm_timeout_s=6))
+    monkeypatch.setattr(llm_parser.genai, "Client", fake_client)
+    get_client()
+    assert captured["timeout_ms"] == llm_parser.SDK_MIN_TIMEOUT_S * 1000 == 10_000
+
+
+def test_describe_error_includes_code_and_message():
+    exc = errors.ClientError(400, {"error": {"code": 400, "status": "INVALID_ARGUMENT",
+                                             "message": "Minimum allowed deadline is 10s."}})
+    assert describe_error(exc) == "ClientError (HTTP 400): Minimum allowed deadline is 10s."
+    assert describe_error(TimeoutError()) == "TimeoutError"
+
+
+def test_describe_error_masks_the_key(monkeypatch):
+    from dataclasses import replace
+    monkeypatch.setattr(llm_parser, "SETTINGS", replace(SETTINGS, api_key="SECRET-KEY-123"))
+    text = describe_error(RuntimeError("bad key SECRET-KEY-123\n given"))
+    assert "SECRET-KEY-123" not in text and text == "RuntimeError: bad key *** given"

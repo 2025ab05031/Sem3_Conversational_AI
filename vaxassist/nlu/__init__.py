@@ -14,14 +14,6 @@ log = logging.getLogger(__name__)
 SAFETY_INTENTS = {"empty", "injection", "out_of_scope"}
 
 
-def _fallback_reason(exc: Exception) -> str:
-    """Short, key-free description of why the LLM call failed (for the log only)."""
-    code = getattr(exc, "code", None)      # google.genai errors carry the HTTP code, e.g. 429
-    if code is not None:
-        return f"{type(exc).__name__} (HTTP {code})"
-    return type(exc).__name__
-
-
 def parse(text: str, mode: str) -> NLUResult:
     """Understand one user message.
 
@@ -40,7 +32,7 @@ def parse(text: str, mode: str) -> NLUResult:
     try:
         llm_result = llm_parser.parse_llm(text)
     except Exception as exc:               # noqa: BLE001 - any failure means "use rules"
-        log.warning("LLM parse failed, using rules: %s", _fallback_reason(exc))
+        log.warning("LLM parse failed, using rules: %s", llm_parser.describe_error(exc))
         rules_result.source = "rules-fallback"
         return rules_result
 
