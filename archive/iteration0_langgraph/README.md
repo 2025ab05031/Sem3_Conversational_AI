@@ -48,3 +48,4 @@ A hybrid neuro-symbolic conversational agent built with **LangGraph**, **FastAPI
   pytest -v test_vaccination_agent.py
   ```
 
+docs/ holds the first-draft deliverable documents from iteration 0.
