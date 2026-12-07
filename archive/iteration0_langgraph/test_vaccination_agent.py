@@ -73,5 +73,5 @@ def test_nt03_whitespace_and_malformed_id_input():
     res = invoke_turn("t-nt03", "   pat 102   ")
     reply = res["messages"][-1].content
     assert res["verified_patient_id"] == "PAT-102"
-    assert "Priya Nair" in reply or "Influenza" in reply
+    assert "Priya N." in reply or "Influenza" in reply
 

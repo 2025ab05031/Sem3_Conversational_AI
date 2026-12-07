@@ -21,7 +21,7 @@ class MockEHRService:
     _RECORDS = {
         "PAT-101": {
             "patient_id": "PAT-101",
-            "name": "Aarav Sharma",
+            "name": "Aarav S.",
             "dob": "1994-05-12",
             "administered": [
                 {"vaccine": "MMR", "dose": "2 of 2", "date": "2001-08-19", "lot": "MM902"},
@@ -32,7 +32,7 @@ class MockEHRService:
         },
         "PAT-102": {
             "patient_id": "PAT-102",
-            "name": "Priya Nair",
+            "name": "Priya N.",
             "dob": "1988-11-23",
             "administered": [
                 {"vaccine": "Tdap", "dose": "Booster", "date": "2022-06-15", "lot": "TD773"},
@@ -42,7 +42,7 @@ class MockEHRService:
         },
         "PAT-103": {
             "patient_id": "PAT-103",
-            "name": "Rohan Verma",
+            "name": "Rohan V.",
             "dob": "2000-02-08",
             "administered": [
                 {"vaccine": "Hepatitis B", "dose": "1 of 3", "date": "2020-01-14", "lot": "HB109"},
