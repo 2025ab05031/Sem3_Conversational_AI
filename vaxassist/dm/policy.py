@@ -86,14 +86,20 @@ def _apply_slot_changes(state: DialogueState, nlu: NLUResult, trace: list[str]) 
     child: also clear the DOB so the new child's DOB is asked for.
     The active vaccine and goal are reset only when the ID changes; a DOB-only
     correction keeps them, so the user's open question is still answered.
+    A plain new DOB after a failed DOB check is a retry, not a correction: it is
+    stored without an "Updated ..." message.
     Returns a short confirmation like "Updated the record ID to VX-1024." or "".
     """
     new_pid = nlu.slots.get("patient_id")
     new_dob = nlu.slots.get("dob")
     pid_changed = bool(new_pid and state.patient_id and new_pid != state.patient_id)
     dob_changed = bool(new_dob and state.dob and new_dob != state.dob)
+    # A plain new DOB after a mismatch (same ID, not yet verified, no "sorry" or
+    # "actually") is just another try: store it quietly, the verify step counts it.
+    dob_retry = (dob_changed and not pid_changed and nlu.intent != "correct_slot"
+                 and not state.verified and state.verify_attempts > 0)
 
-    if nlu.intent != "correct_slot" and not pid_changed and not dob_changed:
+    if dob_retry or (nlu.intent != "correct_slot" and not pid_changed and not dob_changed):
         if new_pid:
             state.patient_id = new_pid
         if new_dob:
