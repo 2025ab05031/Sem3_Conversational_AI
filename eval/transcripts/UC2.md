@@ -1,9 +1,9 @@
 # UC2 – Follow-up questions (after verifying)
 
-- **Mode:** rules
-- **LLM model:** none (rules mode)
+- **Mode:** llm
+- **LLM model:** gemini-3.6-flash
 - **TODAY (fixed app date):** 2026-12-03
-- **Git commit:** `1fa977b7bf2eae85ab93a03df9961274c2f40eca`
+- **Git commit:** `5b8d065e0f0f254f5c2e93a60b4e770c432d70e4`
 - **Goal reached:** yes
 
 ## Turn 1
@@ -11,7 +11,7 @@
 
 **Bot:** What is the child's record ID? (for example VX-1234)
 
-- intent: `lookup_record` · source: `rules`
+- intent: `lookup_record` · source: `llm`
 - trace: nlu → guard → verify → ask_slot → respond
 
 ## Turn 2
@@ -19,7 +19,7 @@
 
 **Bot:** What is the child's date of birth (YYYY-MM-DD)?
 
-- intent: `provide_slot` · source: `rules`
+- intent: `provide_slot` · source: `llm`
 - trace: nlu → guard → verify → ask_slot → respond
 
 ## Turn 3
@@ -27,7 +27,7 @@
 
 **Bot:** Record VX-1024 for Aarav M. (DOB 2023-03-14): 7 doses recorded. The full list is in the table.
 
-- intent: `provide_slot` · source: `rules`
+- intent: `provide_slot` · source: `llm`
 - trace: nlu → guard → verify → records → respond
 
 ## Turn 4
@@ -35,7 +35,7 @@
 
 **Bot:** MR doses recorded for Aarav M.: MR-1 on 2023-12-09. Not yet recorded: MR-2 (due 2024-07-06, overdue).
 
-- intent: `ask_vaccine_status` · source: `rules`
+- intent: `ask_vaccine_status` · source: `llm`
 - trace: nlu → guard → status → respond
 
 ## Turn 5
@@ -43,5 +43,5 @@
 
 **Bot:** The next dose for Aarav M. is MR-2 (16 months). It was due on 2024-07-06 and is overdue.
 
-- intent: `ask_next_due` · source: `rules`
+- intent: `ask_next_due` · source: `llm`
 - trace: nlu → guard → next_due → respond

@@ -207,3 +207,22 @@ def test_llm_run_stops_on_429_and_keeps_finished_dialogues(monkeypatch):
     assert report["completed"]["dialogue_runs"] > 0          # finished work is kept
     assert report["llm"]["llm_calls_completed"] == 10
     assert report["llm"]["fallbacks_rate_limited_429"] == 3
+
+
+# ----------------------------------------------------------- make_test_table
+
+def test_test_table_cases_run_and_render(tmp_path):
+    import make_test_table
+    picked = [c for c in make_test_table.CASES if c.case_id in ("T01", "T10", "T15")]
+    results = make_test_table.run_cases(picked, tmp_path)
+    assert [r["passed"] for r in results] == [True, True, True]
+    text = make_test_table.render(results, "99 passed")
+    assert "**Pytest suite:** 99 passed" in text
+    assert "| T10 | negative |" in text and "PASS" in text
+    assert len(make_test_table.CASES) >= 12
+
+
+def test_table_cell_escapes_pipes_and_newlines():
+    import make_test_table
+    assert make_test_table._cell("a|b\nc") == r"a\|b c"
+    assert make_test_table._cell("") == "(empty)"
