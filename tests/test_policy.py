@@ -81,6 +81,20 @@ def test_switching_child_after_verify_asks_new_dob(say, store):
     assert "Diya S." in say("2021-08-02").text
 
 
+def test_dob_correction_keeps_vaccine_question(say, store):
+    first = say("Has VX-1024 had the MR vaccine?")
+    assert "date of birth" in first.text
+    mismatch = say("2023-03-15")
+    assert "doesn't match record VX-1024" in mismatch.text
+    fixed = say("Actually the DOB is 14/03/2023")
+    assert "reset_dependent_slots" in fixed.trace
+    assert "MR-1 on 2023-12-09" in fixed.text
+    state = store.load("s1")
+    assert state.verified is True
+    assert state.active_vaccine == "MR"
+    assert state.goal == "ask_vaccine_status"
+
+
 def test_uc4_gaps_then_ticket(say):
     verified_aarav(say)
     gaps = say("Is anything missing?")

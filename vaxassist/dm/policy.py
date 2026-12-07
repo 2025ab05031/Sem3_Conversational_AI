@@ -84,6 +84,8 @@ def _apply_slot_changes(state: DialogueState, nlu: NLUResult, trace: list[str]) 
 
     If a different ID arrives after the record was verified, treat it as switching
     child: also clear the DOB so the new child's DOB is asked for.
+    The active vaccine and goal are reset only when the ID changes; a DOB-only
+    correction keeps them, so the user's open question is still answered.
     Returns a short confirmation like "Updated the record ID to VX-1024." or "".
     """
     new_pid = nlu.slots.get("patient_id")
@@ -116,8 +118,13 @@ def _apply_slot_changes(state: DialogueState, nlu: NLUResult, trace: list[str]) 
         messages.append(f"Updated the date of birth to {new_dob}.")
     trace.append("reset_dependent_slots")
     state.verified = False
-    state.active_vaccine = None
     state.pending = None
+    # A new ID means the user's question was about another record: start over.
+    # A corrected DOB alone keeps the question (e.g. "Has VX-1024 had the MR
+    # vaccine?"), so it is answered once the new DOB verifies.
+    if pid_changed:
+        state.active_vaccine = None
+        state.goal = "lookup_record"
     if state.goal is None:
         state.goal = "lookup_record"
     return " ".join(messages)
