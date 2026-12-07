@@ -1,4 +1,4 @@
-# VaxAssist – rules for coding assistants
+# Development rules used with the AI coding assistant
 
 Group 7, Conversational AI (S1-26_AIMLCZG521), Assignment 1, Project #7: Vaccination Records Assistant.
 Deadline 11 Dec 2026. Every member must be able to explain and re-run every line they commit.
