@@ -141,6 +141,19 @@ def test_three_wrong_dobs_lock_session(say):
     assert "locked" in say("2023-03-14").text   # even the right DOB is refused now
 
 
+def test_dob_retry_after_mismatch_has_no_updated_prefix(say, store):
+    say("Show record VX-1024")
+    say("2020-01-01")
+    retry = say("2020-01-02")
+    assert retry.text == "That date of birth doesn't match record VX-1024. (Attempt 2 of 3)"
+    assert "correct_slot" not in retry.trace
+    assert store.load("s1").dob == "2020-01-02"
+    fixed = say("Sorry, it is 2023-03-14")       # a real correction still says so
+    assert fixed.text.startswith("Updated the date of birth to 2023-03-14.")
+    assert "Aarav M." in fixed.text
+    assert store.load("s1").verify_attempts == 2  # a correct DOB uses no attempt
+
+
 def test_medical_advice_refused(say):
     reply = say("Should I skip the MR vaccine?")
     assert "can't give medical advice" in reply.text
