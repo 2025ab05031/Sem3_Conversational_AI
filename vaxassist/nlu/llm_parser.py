@@ -28,6 +28,7 @@ from vaxassist.nlu.schema import NLUResult
 from vaxassist.services.records import normalise_pid
 
 # JSON Schema the model's answer must follow. Only "intent" is required.
+# only intent is mandatory/required
 RESPONSE_SCHEMA = {
     "type": "object",
     "properties": {
