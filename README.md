@@ -66,14 +66,16 @@ the few-shot prompt.
 ## Repository layout
 | Path | Owner | Purpose |
 |---|---|---|
-| `vaxassist/config.py` | M1 | Settings from `.env` |
-| `vaxassist/dm/` | M1 | Dialogue state, store, policy |
-| `vaxassist/nlu/` | M2 | Rule parser + Gemini parser |
-| `vaxassist/services/` | M3 | Records, schedule rules, review tickets |
-| `vaxassist/rag/` | M4 | BM25 retrieval over the clinic guide |
-| `vaxassist/app/` | M1, M4 | FastAPI and Streamlit |
-| `data/` | M3, M4 | Synthetic records, schedule, guide |
+| `vaxassist/config.py` | Prashant (M1) | Settings from `.env` |
+| `vaxassist/dm/` | Prashant (M1) | Dialogue state, store, policy |
+| `vaxassist/nlu/` | Krishna (M2) | Rule parser + Gemini parser |
+| `vaxassist/services/` | Monita (M3) | Records, schedule rules, review tickets |
+| `vaxassist/rag/` | Raghavendra (M4) | BM25 retrieval over the clinic guide |
+| `vaxassist/app/` | Prashant (M1), Raghavendra (M4) | FastAPI and Streamlit |
+| `data/` | Monita (M3), Raghavendra (M4) | Synthetic records, schedule, guide |
 | `tests/`, `eval/` | all | Tests and metrics |
 
 ## AI assistance
 AI assistance is disclosed in the report. Every member can explain and re-run the code they own.
+
+AI assistance followed the rules in docs/development_rules.md; every module was run, tested and reviewed by its owner.
