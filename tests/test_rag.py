@@ -4,9 +4,9 @@ from vaxassist.rag import MIN_SCORE, NOT_FOUND_TEXT, answer, retrieve
 from vaxassist.rag.index import load_sections, tokenize
 
 
-def test_load_sections_parses_six_sections():
+def test_load_sections_parses_eight_sections():
     sections = load_sections()
-    assert [s.number for s in sections] == [1, 2, 3, 4, 5, 6]
+    assert [s.number for s in sections] == [1, 2, 3, 4, 5, 6, 7, 8]
     assert sections[0].title == "Missed dose"
     assert sections[0].citation == "§1 Missed dose"
     assert "not medical guidance" not in sections[0].text   # disclaimer is not a section
