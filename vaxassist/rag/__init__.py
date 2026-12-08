@@ -13,7 +13,7 @@ from vaxassist.rag.index import Section, get_index
 #   which only matched the common word "before").
 # 1.5 sits in the gap, so one weak word can't produce an answer but one strong
 # word ("bring", "dose") can. Re-check it if the guide text changes.
-MIN_SCORE = 1.5
+MIN_SCORE = 2.0
 
 NOT_FOUND_TEXT = "I couldn't find that in the clinic guide. Please ask at the immunization desk."
 
