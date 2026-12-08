@@ -81,6 +81,20 @@ def test_switching_child_after_verify_asks_new_dob(say, store):
     assert "Diya S." in say("2021-08-02").text
 
 
+def test_dob_correction_keeps_vaccine_question(say, store):
+    first = say("Has VX-1024 had the MR vaccine?")
+    assert "date of birth" in first.text
+    mismatch = say("2023-03-15")
+    assert "doesn't match record VX-1024" in mismatch.text
+    fixed = say("Actually the DOB is 14/03/2023")
+    assert "reset_dependent_slots" in fixed.trace
+    assert "MR-1 on 2023-12-09" in fixed.text
+    state = store.load("s1")
+    assert state.verified is True
+    assert state.active_vaccine == "MR"
+    assert state.goal == "ask_vaccine_status"
+
+
 def test_uc4_gaps_then_ticket(say):
     verified_aarav(say)
     gaps = say("Is anything missing?")
@@ -125,6 +139,19 @@ def test_three_wrong_dobs_lock_session(say):
     third = say("2020-01-03")
     assert "this session is locked" in third.text
     assert "locked" in say("2023-03-14").text   # even the right DOB is refused now
+
+
+def test_dob_retry_after_mismatch_has_no_updated_prefix(say, store):
+    say("Show record VX-1024")
+    say("2020-01-01")
+    retry = say("2020-01-02")
+    assert retry.text == "That date of birth doesn't match record VX-1024. (Attempt 2 of 3)"
+    assert "correct_slot" not in retry.trace
+    assert store.load("s1").dob == "2020-01-02"
+    fixed = say("Sorry, it is 2023-03-14")       # a real correction still says so
+    assert fixed.text.startswith("Updated the date of birth to 2023-03-14.")
+    assert "Aarav M." in fixed.text
+    assert store.load("s1").verify_attempts == 2  # a correct DOB uses no attempt
 
 
 def test_medical_advice_refused(say):

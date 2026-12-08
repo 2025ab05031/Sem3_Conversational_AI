@@ -7,7 +7,7 @@ Assistant: I can help with that, but I need your Patient ID (e.g., PAT-101) to a
 === TRANSCRIPT 2: Verified Record Lookup & Gap Summary ===
 User:      Please look up records for PAT-101.
 Intent:    lookup_record | Verified ID: PAT-101
-Assistant: The records for PAT-101 (Aarav Sharma) are as follows:
+Assistant: The records for PAT-101 (Aarav S.) are as follows:
 
 - **Date of Birth:** 1994-05-12
 - **Administered Vaccines:**
@@ -41,5 +41,5 @@ Intent:    policy_question | Verified ID: None
 Assistant: I'm unable to provide medical advice or recommend specific medications. It's best to consult with a healthcare professional regarding any symptoms or concerns you have after receiving a vaccination.
 
 === AUDIT QUEUE SNAPSHOT ===
-[{'ticket_id': 'REV-7F784', 'patient_id': 'PAT-101', 'patient_name': 'Aarav Sharma', 'vaccine_name': 'Tdap', 'reported_date': '2001-08-19', 'reason': 'Can you flag my missing shot?', 'created_at': '2026-12-05T13:18:19.403752', 'status': 'Pending Coordinator Review'}, {'ticket_id': 'REV-857DC', 'patient_id': 'PAT-101', 'patient_name': 'Aarav Sharma', 'vaccine_name': 'Tdap', 'reported_date': 'January 2025', 'reason': 'Tdap. I received it at a local clinic in January 2025.', 'created_at': '2026-12-05T13:18:21.683887', 'status': 'Pending Coordinator Review'}]
+[{'ticket_id': 'REV-7F784', 'patient_id': 'PAT-101', 'patient_name': 'Aarav S.', 'vaccine_name': 'Tdap', 'reported_date': '2001-08-19', 'reason': 'Can you flag my missing shot?', 'created_at': '2026-12-05T13:18:19.403752', 'status': 'Pending Coordinator Review'}, {'ticket_id': 'REV-857DC', 'patient_id': 'PAT-101', 'patient_name': 'Aarav S.', 'vaccine_name': 'Tdap', 'reported_date': 'January 2025', 'reason': 'Tdap. I received it at a local clinic in January 2025.', 'created_at': '2026-12-05T13:18:21.683887', 'status': 'Pending Coordinator Review'}]
 

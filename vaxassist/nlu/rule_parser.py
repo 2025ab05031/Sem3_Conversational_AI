@@ -185,3 +185,5 @@ def parse_rules(text: str) -> NLUResult:
     slots, invalid_id = extract_slots(text)
     intent = _pick_intent(text.lower(), slots)
     return NLUResult(intent=intent, slots=slots, invalid_id=invalid_id, source="rules")
+
+# end of regular expressions module

@@ -1,5 +1,5 @@
 """Synthetic vaccination records: load them from data/records.json, look one up, verify DOB.
-
+# is used to find patient records and verify the date of birth.
 This is the only place record facts come from. The LLM never supplies them.
 """
 import json

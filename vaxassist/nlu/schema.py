@@ -1,6 +1,8 @@
 """The NLU output shape shared by the rule parser and (later) the LLM parser."""
 from dataclasses import dataclass, field
 
+# Natural Language Understanding
+# figures out what a user actually means and wants from messy human text or speech
 
 @dataclass
 class NLUResult:

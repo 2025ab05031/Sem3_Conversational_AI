@@ -6,6 +6,7 @@ report) without touching the code that calls the API.
 import json
 
 # Every intent from CLAUDE.md. The response schema only allows these values.
+# list of intents
 INTENTS = [
     "lookup_record",
     "ask_vaccine_status",
