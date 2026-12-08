@@ -19,3 +19,10 @@ The immunization desk is open Monday to Saturday, from 9:00 to 13:00. It is clos
 
 ## §6 Several vaccines in one visit
 Several vaccines may be given together on the same day, in one visit, when they are due at the same time. The clinic staff decide the order in which they are given.
+
+## §7 Printed copy of the record
+Staff can give a printed copy of the vaccination record at the immunization desk. Bring the record ID and a photo ID of the parent.
+
+## §8 Travel vaccines
+This clinic does not give travel vaccines. Ask the desk for the nearest travel clinic.
+

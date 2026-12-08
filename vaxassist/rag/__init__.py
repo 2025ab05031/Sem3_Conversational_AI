@@ -11,9 +11,9 @@ from vaxassist.rag.index import Section, get_index
 #   on-topic top scores were 2.08 to 5.86 (lowest: "My baby has a fever"),
 #   off-topic top scores were 0.00 to 1.27 (highest: "Is it safe to eat before?",
 #   which only matched the common word "before").
-# 1.5 sits in the gap, so one weak word can't produce an answer but one strong
+# 2.0 sits in the gap, so one weak word can't produce an answer but one strong
 # word ("bring", "dose") can. Re-check it if the guide text changes.
-MIN_SCORE = 1.5
+MIN_SCORE = 2.0
 
 NOT_FOUND_TEXT = "I couldn't find that in the clinic guide. Please ask at the immunization desk."
 
